@@ -1,0 +1,6 @@
+system            kappa(D)   min eig D0   max eig D0 | RMSE on combos at new levels, floor on true blocks, b_j refit on singles
+Quad3D_fixg          244.6      0.0e+00      0.0e+00 | floor 0.0: 0.0112  floor 0.001: 0.0797  floor 0.01: 0.2338  floor 0.03: 0.2801 ['mass_only', 'inertia_only', 'gear', 'density'] frac D0<0.01 slack 1.00
+ArmPayload_fixg       27.6      4.7e-02      7.5e-02 | floor 0.0: 0.0000  floor 0.001: 0.0009  floor 0.01: 0.0083  floor 0.03: 0.0224 ['root_mass', 'limb_mass', 'gear', 'damping'] frac D0<0.01 slack 0.00
+AUV                   12.4     -9.0e-17      5.9e-17 | floor 0.0: 0.0643  floor 0.001: 0.0627  floor 0.01: 0.0562  floor 0.03: 0.0712 ['mass_only', 'inertia_only', 'gear', 'density', 'viscosity'] frac D0<0.01 slack 1.00
+Arm7                  49.0     -1.1e-15      9.4e-16 | floor 0.0: 0.0000  floor 0.001: 0.0034  floor 0.01: 0.0280  floor 0.03: 0.0624 ['root_mass', 'limb_mass', 'gear', 'damping', 'armature'] frac D0<0.01 slack 1.00
+Swimmer              453.4      9.7e-06      3.1e-03 | floor 0.0: 0.0293  floor 0.001: 0.0494  floor 0.01: 0.1742  floor 0.03: 0.2445 ['root_mass', 'limb_mass', 'gear', 'viscosity'] frac D0<0.01 slack 1.00

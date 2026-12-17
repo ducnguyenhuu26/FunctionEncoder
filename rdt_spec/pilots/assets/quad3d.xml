@@ -1,0 +1,4 @@
+<mujoco model="quad3d"><compiler angle="radian"/><option timestep="0.01" integrator="implicitfast" gravity="0 0 -9.81" density="1.2" viscosity="0.0"/>
+<worldbody><body name="hull" pos="0 0 2"><freejoint/><inertial pos="0 0 0" mass="1.0" diaginertia=".012 .012 .02"/><geom type="box" size=".18 .18 .05" contype="0" conaffinity="0" mass="0" fluidshape="ellipsoid"/>
+<site name="r1" pos=".2 .2 0"/><site name="r2" pos=".2 -.2 0"/><site name="r3" pos="-.2 -.2 0"/><site name="r4" pos="-.2 .2 0"/></body></worldbody>
+<actuator><motor site="r1" gear="0 0 5 0 0 .08" ctrlrange="0 1"/><motor site="r2" gear="0 0 5 0 0 -.08" ctrlrange="0 1"/><motor site="r3" gear="0 0 5 0 0 .08" ctrlrange="0 1"/><motor site="r4" gear="0 0 5 0 0 -.08" ctrlrange="0 1"/></actuator></mujoco>

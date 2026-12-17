@@ -164,3 +164,8 @@ experimental_logs/
 data/
 
 pypi_instructions.md
+# RDT project
+external/
+runs/
+rdt_cache/
+*.ckpt

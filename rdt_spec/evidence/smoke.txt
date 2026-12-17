@@ -1,0 +1,17 @@
+Versions 3.13.18 2.15.0+cpu 2.5.3 4.1.0 1.4.0
+Quad3D_fixg seeds [61, 62] device cpu data 0s
+Quad3D_fixg psd_v2 PASS 2 seeds, 1 descriptor, finite RMSE 0.8477432727813721
+Quad3D_fixg psd PASS 2 seeds, 1 descriptor, finite RMSE 0.8478137850761414
+Quad3D_fixg lft PASS 2 seeds, 1 descriptor, finite RMSE 0.8516988754272461
+ArmPayload_fixg seeds [61, 62] device cpu data 0s
+ArmPayload_fixg psd_v2 PASS 2 seeds, 1 descriptor, finite RMSE 0.45289546251296997
+ArmPayload_fixg psd PASS 2 seeds, 1 descriptor, finite RMSE 0.4529140591621399
+ArmPayload_fixg lft PASS 2 seeds, 1 descriptor, finite RMSE 0.43979278206825256
+AUV seeds [61, 62] device cpu data 0s
+AUV psd_v2 PASS 2 seeds, 1 descriptor, finite RMSE 2.1330976486206055
+AUV psd PASS 2 seeds, 1 descriptor, finite RMSE 2.1330528259277344
+AUV lft PASS 2 seeds, 1 descriptor, finite RMSE 2.1252710819244385
+Arm7 seeds [61, 62] device cpu data 0s
+Arm7 psd_v2 PASS 2 seeds, 1 descriptor, finite RMSE 0.5384558439254761
+Arm7 psd PASS 2 seeds, 1 descriptor, finite RMSE 0.5384539365768433
+Arm7 lft PASS 2 seeds, 1 descriptor, finite RMSE 0.5127946138381958

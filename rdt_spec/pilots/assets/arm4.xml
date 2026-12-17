@@ -1,0 +1,8 @@
+<mujoco model="arm4"><compiler angle="radian" inertiafromgeom="true"/><option timestep="0.005" integrator="implicitfast" gravity="0 0 -9.81"/>
+<default><joint damping="1.2" armature="0.05"/><geom contype="0" conaffinity="0" density="900"/></default>
+<worldbody><body name="b1" pos="0 0 .5"><joint name="j1" axis="0 0 1"/><geom type="capsule" fromto="0 0 0 0 0 .2" size=".05"/>
+<body name="b2" pos="0 0 .2"><joint name="j2" axis="0 1 0"/><geom type="capsule" fromto="0 0 0 .4 0 0" size=".04"/>
+<body name="b3" pos=".4 0 0"><joint name="j3" axis="0 1 0" armature=".03"/><geom type="capsule" fromto="0 0 0 .35 0 0" size=".035"/>
+<body name="b4" pos=".35 0 0"><joint name="j4" axis="1 0 0" armature=".02" damping=".4"/><geom type="capsule" fromto="0 0 0 .1 0 0" size=".03"/>
+<body name="payload" pos=".14 .03 0"><geom type="sphere" size=".05" density="3000"/></body></body></body></body></body></worldbody>
+<actuator><motor joint="j1" gear="30" ctrlrange="-1 1"/><motor joint="j2" gear="60" ctrlrange="-1 1"/><motor joint="j3" gear="30" ctrlrange="-1 1"/><motor joint="j4" gear="6" ctrlrange="-1 1"/></actuator></mujoco>

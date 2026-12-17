@@ -1,0 +1,21 @@
+Quad3D_fixg
+   none 0: rank of contrasts per factor [3. 3. 4. 6.]  relative error 1.13e-14
+   levels 1: rank of contrasts per factor [0. 0. 0. 0.]  relative error 6.07e-01
+   levels 2: rank of contrasts per factor [3. 3. 4. 6.]  relative error 1.98e-14
+   act 0: rank of contrasts per factor [1. 1. 0. 1.]  relative error 1.64e-14
+   act 1: rank of contrasts per factor [2. 2. 1. 1.]  relative error 1.98e-14
+   act 2: rank of contrasts per factor [2. 3. 2. 1.]  relative error 3.83e-14
+ArmPayload_fixg
+   none 0: rank of contrasts per factor [4. 4. 4. 4.]  relative error 1.06e-13
+   levels 1: rank of contrasts per factor [0. 0. 0. 0.]  relative error 3.19e-01
+   levels 2: rank of contrasts per factor [4. 4. 4. 4.]  relative error 7.09e-14
+   act 0: rank of contrasts per factor [3. 3. 0. 1.]  relative error 8.94e-02
+   act 1: rank of contrasts per factor [4. 4. 1. 1.]  relative error 3.72e-12
+   act 2: rank of contrasts per factor [4. 4. 2. 1.]  relative error 1.25e-12
+Arm7
+   none 0: rank of contrasts per factor [6. 7. 7. 7. 7.]  relative error 7.36e-02
+   levels 1: rank of contrasts per factor [0. 0. 0. 0. 0.]  relative error 5.22e-01
+   levels 2: rank of contrasts per factor [6. 7. 7. 7. 7.]  relative error 4.66e-02
+   act 0: rank of contrasts per factor [3. 3. 0. 1. 3.]  relative error 1.18e-01
+   act 1: rank of contrasts per factor [6. 6. 1. 1. 6.]  relative error 1.12e-01
+   act 2: rank of contrasts per factor [6. 7. 2. 1. 7.]  relative error 5.56e-02

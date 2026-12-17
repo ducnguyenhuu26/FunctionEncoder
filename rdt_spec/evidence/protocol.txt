@@ -1,0 +1,1 @@
+PASS 512 distinct descriptors within environments, weights, all gate branches and six rejection tests. Synthetic scores only.

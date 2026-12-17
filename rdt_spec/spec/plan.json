@@ -1,0 +1,33 @@
+{
+  "version":"rdt-2027-review-3",
+  "factor_order":{
+    "Quad3D_fixg":["mass_only","inertia_only","gear","density"],
+    "ArmPayload_fixg":["root_mass","limb_mass","gear","damping"],
+    "AUV":["mass_only","inertia_only","gear","density","viscosity"],
+    "Arm7":["root_mass","limb_mass","gear","damping","armature"]
+  },
+  "boundary":["Swimmer","Circuit","Quad3D","ArmPayload"],
+  "seeds":[41,42,43,44,45],
+  "manifest_rng":20261217,
+  "train":[-0.5,-0.25,0.25,0.5],
+  "new":[-0.6,-0.4,0.4,0.75],
+  "edits":[3,4],
+  "strata":{"interp":8,"mixed":16,"extra":8},
+  "queries_per_task":500,
+  "query_stream":{"dev":101,"test":102},
+  "noise_sd":0.05,
+  "shots":[3,5,10,20],
+  "gn_box":[-0.85,1.5],
+  "heads":["psd_v2","lft","psd_v1"],
+  "primary_candidate":"psd_v2",
+  "alternate":"lft",
+  "switch_at":2,
+  "first_stage_rival":"psd_v1",
+  "relative_floor":0.001,
+  "trace_clamp":1e-12,
+  "width_A":64,
+  "reg_weight":0.001,
+  "huber_delta":3.0,
+  "base_run":{"N":16000,"width":256,"steps":16000,"batch":2048},
+  "Arm7_run":{"N":48000,"width":512,"steps":40000,"batch":4096}
+}

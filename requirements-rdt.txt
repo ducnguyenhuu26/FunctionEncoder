@@ -1,0 +1,11 @@
+# RDT experiment lock (tested on CPU with Python 3.11: full test suite passes with these
+# pins; mujoco/numpy match rdt_spec/requirements-checks.txt). Install the PyTorch build that
+# matches your GPU separately (tested: torch 2.13 CPU; spec checks lock: torch 2.16).
+mujoco==4.1.0
+numpy==2.3.5
+tqdm>=4.66
+tensorboard>=2.15      # imported by FunctionEncoder 0.1.1 (host baselines)
+torchvision            # imported by the host's get_model (CIFAR dataset module); match your torch
+pytest>=8
+# Baselines (not redistributed, no license file upstream): `python -m rdt setup-external`
+#   FEtransfer d1350280, CAMEL 44ad2247, TaskExtrapolation 6fe38466, FunctionEncoder==0.1.1 -> external/fe011

@@ -1,0 +1,5 @@
+# Reference CPU checks, Python 3.12. Install the PyTorch build appropriate to your machine.
+torch==2.16.0
+numpy==2.3.5
+gymnasium==1.4.0
+mujoco==4.1.0

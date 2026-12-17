@@ -1,0 +1,8 @@
+Quad3D_fixg old 10-sigma rule would drop 995 / 150000 queries in 49 / 300 tasks, max excluded per task 56
+ArmPayload_fixg candidate id != replay id 27 / 60 per seed [11, 0, 0, 6, 10] screened above threshold 0
+ArmPayload_fixg old 10-sigma rule would drop 80 / 150000 queries in 26 / 300 tasks, max excluded per task 9
+AUV old 10-sigma rule would drop 651 / 150000 queries in 76 / 300 tasks, max excluded per task 49
+Arm7 candidate id != replay id 0 / 60 per seed [0, 0, 0, 0, 0] screened above threshold 0
+Arm7 old 10-sigma rule would drop 522 / 150000 queries in 36 / 300 tasks, max excluded per task 71
+Quad3D 3 edits. False mass x gravity tags 2 / 10 [['inertia_only', 'gear', 'gravity'], ['inertia_only', 'gravity', 'density']]
+Quad3D 4 edits. False mass x gravity tags 1 / 5 [['inertia_only', 'gear', 'gravity', 'density']]

@@ -1,0 +1,1 @@
+relative error on 4 unseen pairs: no pair term 0.624, pair term fitted on one pair 1.0e-14

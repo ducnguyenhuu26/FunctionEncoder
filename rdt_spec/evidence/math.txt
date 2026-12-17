@@ -1,0 +1,14 @@
+PASS 768 batch points. Conditioning, scaling, nominal, interaction, isolation, backward. Max |Jac - central FD| 1.7037169897093918e-08
+PASS 12 axis tasks x 31 inputs unchanged. Max mixed displacement 0.3278171570159322
+PASS near-null control. Perturbed b changes axes by max 0.0004397148536206198
+PASS guarded PSD two-world minimax lower bound 0.07142857142857145
+PASS chaining identity, order dependence, single-edit agreement
+scale,head,kappa_D,inverse_gain_at_minus_0.6
+1.0 psd_v1 1 1.92131
+1.0 psd_v2 1 1.92131
+100.0 psd_v1 9990.01 46.1328
+100.0 psd_v2 1667.36 5.80367
+10000.0 psd_v1 9.99001e+07 4608.65
+10000.0 psd_v2 2000.96 1.31914
+1000000.0 psd_v1 9.99001e+11 460865
+1000000.0 psd_v2 2001 1.31558

@@ -1,0 +1,5 @@
+# Byte-exact files: asset and manifest hashes are checked at runtime (never convert line endings)
+rdt_spec/** -text
+rdt/envs/assets/** -text
+*.xml -text
+*.csv -text

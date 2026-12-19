@@ -209,7 +209,7 @@ class PairRepairHead(PsdHead):
         base = core.predict(h[..., :-1, :], blocks, lam)
         D, M = core.pencil(blocks, lam)
         extra = (lam[..., a] * lam[..., b])[..., None] * h[..., -1, :]
-        return base + torch.linalg.solve(M, (D @ extra.unsqueeze(-1))).squeeze(-1)
+        return base + core.solve(M, (D @ extra.unsqueeze(-1))).squeeze(-1)
 
     def jac(self, p, lam):
         return BatchedModel.jac(self, p, lam)

@@ -183,3 +183,22 @@ def test_test_split_closed_until_freeze(tmp_path):
     with pytest.raises(PermissionError):
         ctx.guard("test")
     assert ctx.guard("dev") is None
+
+
+def test_nonfinite_loss_fails_and_never_checkpoints_after_it(tiny_cfg, runs):
+    """The device-side check names the first bad step and no checkpoint holds a NaN state."""
+    from rdt import train as tr
+    import rdt.models as M
+    cfg = dataclasses.replace(tiny_cfg, steps=12)
+    opts = dataclasses.replace(OPTS, checkpoint_every=4, log_every=100)
+    sr = SystemRun(cfg, root=runs, opts=opts, log=quiet)
+    m = M.build("psd_v2", sr.dims, cfg.seeds, cfg)
+    rd = sr.run_dir("psd_v2")
+
+    def poison(b, t):
+        if t == 5:
+            b.y = b.y * float("nan")
+    with pytest.raises(FloatingPointError, match="step 5"):
+        tr.fit(m, sr.arrays(), cfg, rd, opts, prepare=poison, log=quiet)
+    s = torch.load(rd / "checkpoint.pt", weights_only=False)
+    assert s["step"] == 4 and not (rd / "final.pt").exists()

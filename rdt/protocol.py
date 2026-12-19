@@ -21,8 +21,8 @@ DEV_FIELDS = ["split", "env", "seed", "method", "task_id", "mode", "status", "n_
 def code_revision() -> dict:
     h = hashlib.sha256()
     for p in sorted((ROOT / "rdt").rglob("*.py")):
-        h.update(str(p.relative_to(ROOT)).encode())
-        h.update(p.read_bytes())
+        h.update(p.relative_to(ROOT).as_posix().encode())             # same hash on Windows and Linux
+        h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     rev = dict(code_sha256=h.hexdigest())
     try:
         rev["git_head"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,

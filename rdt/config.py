@@ -141,5 +141,4 @@ class TrainOptions:
     threads: int = 1
     checkpoint_every: int = 1000
     log_every: int = 500
-    seed_chunk: int = 0  # 0: all seeds in one batched model; >0 split for memory (same updates)
     extra: dict = field(default_factory=dict)

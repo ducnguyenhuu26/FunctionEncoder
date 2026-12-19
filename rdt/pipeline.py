@@ -116,7 +116,10 @@ class SystemRun:
                 g = torch.Generator()
                 g.manual_seed(key(int(s), "rte-anchors", t) & ((1 << 63) - 1))
                 a.append(torch.randint(0, T, (2, b.x.shape[1]), generator=g))
-            a = torch.stack(a).to(self.device)  # [E,2,B]
+            a = torch.stack(a)  # [E,2,B]
+            if self.device.type == "cuda":   # async copy: the step loop does not wait for the GPU
+                a = a.pin_memory()
+            a = a.to(self.device, non_blocking=True)
             la1, la2 = lams[a[:, 0]], lams[a[:, 1]]
             with torch.no_grad():
                 p = ctx.parts(b.x, b.xq, b.u)

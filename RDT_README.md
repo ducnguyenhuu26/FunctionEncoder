@@ -19,8 +19,11 @@ Nothing in `rdt/` imports this repository's `FunctionEncoder` package.
 | `rdt/predictors.py`, `rdt/evaluate.py` | Uniform zero-shot and n-shot predictors, composition rules, privileged oracles, per-task records |
 | `rdt/protocol.py`, `rdt/stats.py`, `rdt/report.py` | DEV export, two-stage gate (the spec's own `decide`), freeze, test lock, bootstrap, tables |
 | `rdt/experiments/` | E1, E2, E8, E9, secondary/boundary (`group_a.py`); E3, E4, E5, cover (`variants.py`); E6 (`rollout.py`); E7 (`control.py`) |
-| `rdt/launch.py` | Two-GPU launcher (Arm7 alone on its own device) |
-| `notebooks/rdt_kaggle.ipynb` | The single documented notebook |
+| `rdt/launch.py` | Launcher: two queues (Arm7 alone), mapped to GPUs cyclically; `--gpus 0` runs both on one A100 |
+| `rdt/parity.py` | CPU/GPU parity with checkpoint and resume (required before full budgets) |
+| `rdt/bench.py` | Optional: time per training step at full shapes |
+| `notebooks/rdt_colab.ipynb` | Main runner: Colab, 1 x A100, state on Google Drive |
+| `notebooks/rdt_kaggle.ipynb` | Alternative runner: Kaggle, 2 x T4 |
 | `tests/rdt/` | Unit and regression tests (ACCEPTANCE.md) |
 
 ## Install
@@ -39,13 +42,12 @@ A final checkpoint is reused only if its stored config hash matches. Nothing is 
 `--smoke` uses a tiny budget and a separate `runs/smoke` tree.
 
 ```bash
-# 1. smoke on CPU, then measure time on GPU with one seed before launching
-python -m rdt dev --smoke && python -m rdt gate --smoke
-python -m rdt fit --env Quad3D_fixg --seeds 41 --methods psd_v2 --root runs_timing
-#    (read ms_per_step and peak_memory_gb in runs_timing/main/Quad3D_fixg/psd_v2/*/fit.json)
+# 1. correctness: unit tests, CPU/GPU parity with checkpoint + resume, smoke end to end
+python -m pytest tests/rdt -q && python -m rdt.parity
+python -m rdt.launch --stage dev --gpus 0 --smoke && python -m rdt gate --smoke
 
 # 2. three heads, four systems, five seeds -> DEV.csv -> gate -> freeze
-python -m rdt.launch --stage dev
+python -m rdt.launch --stage dev          # add --gpus 0 on a single GPU
 python -m rdt gate                          # writes DEV.csv, selection.json, freeze.json (never overwritten)
 
 # 3. external tuning on axis validation (single edits only), then E1 and E2

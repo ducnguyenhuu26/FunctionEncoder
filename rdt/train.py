@@ -8,6 +8,12 @@ Determinism: minibatch indices of step t for seed s come from the keyed CPU stre
 (s, 'minibatch', t), shared by every method, so heads see the same samples; a seed trained
 alone, in a reordered batch, on CPU or GPU, or after a resume sees identical minibatches.
 Checkpoints hold weights, optimizer, scheduler and step, written atomically.
+
+Speed (no effect on the updates): the step loop never waits for the GPU. Minibatch indices
+are drawn in blocks of steps and copied once per block; the nonfinite-loss and solve-status
+checks accumulate on the device and are read at log and checkpoint points (a checkpoint is
+never written after a nonfinite step; the error names the first bad step). On CUDA AdamW
+runs fused (recorded in fit.json); TF32 stays off.
 """
 from __future__ import annotations
 
@@ -21,6 +27,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from . import core
 from .config import RunConfig, TrainOptions, canonical_json, sha256_bytes
 from .models.base import Batch, BatchedModel
 from .models.common import param_order
@@ -69,26 +76,46 @@ def minibatch_indices(seeds, step: int, rows: int, B: int) -> torch.Tensor:
     return torch.stack(out)
 
 
+class IndexStream:
+    """minibatch_indices for consecutive steps, drawn in blocks and moved to the device once
+    per block (pinned, non-blocking). Values are identical to per-step calls."""
+
+    def __init__(self, seeds, rows, B, device, block=128):
+        self.seeds, self.rows, self.B, self.device, self.block = list(seeds), rows, B, device, block
+        self.t0, self.buf = None, None
+
+    def __call__(self, t):
+        if self.buf is None or not (self.t0 <= t < self.t0 + len(self.buf)):
+            cpu = torch.stack([minibatch_indices(self.seeds, u, self.rows, self.B)
+                               for u in range(t, t + self.block)])
+            if self.device.type == "cuda":
+                cpu = cpu.pin_memory()
+            self.t0, self.buf = t, cpu.to(self.device, non_blocking=True)
+        return self.buf[t - self.t0]
+
+
 def per_seed_clip(model: BatchedModel, max_norm=1.0):
-    ps = [p for p in model.parameters() if p.grad is not None]
-    sq = torch.stack([p.grad.detach().square().flatten(1).sum(1) for p in ps]).sum(0)
+    """Clip the gradient norm of each seed (leading axis of every parameter) separately."""
+    gs = [p.grad for p in model.parameters() if p.grad is not None]
+    sq = torch.stack([g.detach().square().flatten(1).sum(1) for g in gs]).sum(0)
     norm = sq.sqrt()
     c = (max_norm / (norm + 1e-6)).clamp(max=1.0)
-    for p in ps:
-        p.grad.mul_(c.view(-1, *([1] * (p.grad.dim() - 1))))
+    torch._foreach_mul_(gs, [c.view(-1, *([1] * (g.dim() - 1))) for g in gs])
     return norm
 
 
 def make_optimizer(model: BatchedModel, cfg: RunConfig, steps: int, spec=None):
     spec = spec or model.optimizer_spec()
     params = list(model.parameters())
+    fused = all(p.is_cuda for p in params)
+    spec = dict(spec, fused=fused)
     if spec["kind"] == "adamw_onecycle":
         lr = spec.get("lr", cfg.lr)
-        opt = torch.optim.AdamW(params, lr=lr, weight_decay=spec.get("weight_decay", cfg.weight_decay))
+        opt = torch.optim.AdamW(params, lr=lr, weight_decay=spec.get("weight_decay", cfg.weight_decay), fused=fused)
         sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps,
                                                   pct_start=spec.get("pct_start", cfg.pct_start), **ONECYCLE_DEFAULTS)
     elif spec["kind"] == "adam":
-        opt = torch.optim.Adam(params, lr=spec["lr"], weight_decay=spec.get("weight_decay", 0.0))
+        opt = torch.optim.Adam(params, lr=spec["lr"], weight_decay=spec.get("weight_decay", 0.0), fused=fused)
         sch = None
     else:
         raise KeyError(spec["kind"])
@@ -145,17 +172,26 @@ def fit(model: BatchedModel, arrays: TrainArrays, cfg: RunConfig, run_dir: Path,
         log(f"resume {model.method} at step {start}")
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
+    indices = IndexStream(model.seeds, arrays.R, cfg.batch, device)
+    first_bad = torch.full((), -1, dtype=torch.long, device=device)   # first nonfinite step, on device
+    core.solve_failed()                                               # reset solve status
+
+    def verify(upto):
+        bad = int(first_bad)                                          # one sync per check point
+        if bad >= 0:
+            raise FloatingPointError(f"nonfinite loss at step {bad} (checked at {upto}); seeds {model.seeds}")
+        if core.solve_failed():
+            raise FloatingPointError(f"singular linear solve before step {upto}; seeds {model.seeds}")
+
     t0 = time.time()
     model.train()
     for t in range(start, steps):
-        idx = minibatch_indices(model.seeds, t, arrays.R, cfg.batch).to(device)
-        b = arrays.batch(idx)
+        b = arrays.batch(indices(t))
         if prepare is not None:
             prepare(b, t)
         z, reg = model.forward_train(b)
         per, data = loss_per_seed(model, z, b.y, reg, cfg)
-        if not torch.isfinite(per).all():
-            raise FloatingPointError(f"nonfinite loss at step {t}: {per.tolist()}")
+        first_bad = torch.where((first_bad < 0) & ~torch.isfinite(per).all(), t, first_bad)
         opt.zero_grad(set_to_none=True)
         per.sum().backward()
         gnorm = per_seed_clip(model, 1.0)
@@ -163,14 +199,17 @@ def fit(model: BatchedModel, arrays: TrainArrays, cfg: RunConfig, run_dir: Path,
         if sch is not None:
             sch.step()
         if (t + 1) % opts.log_every == 0 or t == steps - 1:
+            verify(t + 1)
             trace.append(dict(step=t + 1, loss=per.detach().cpu().tolist(), data=data.detach().cpu().tolist(),
                               grad_norm=gnorm.cpu().tolist()))
             log(f"  {model.method} step {t + 1}/{steps} loss {np.mean(trace[-1]['loss']):.4f}")
         if opts.checkpoint_every and (t + 1) % opts.checkpoint_every == 0 and t + 1 < steps:
+            verify(t + 1)
             atomic_save(dict(model=model.state_dict(), opt=opt.state_dict(),
                              sched=sch.state_dict() if sch is not None else None, step=t + 1, trace=trace,
                              seconds=t_used + time.time() - t0, config_hash=cfg.hash(), method=model.method,
                              seeds=list(model.seeds)), ckpt)
+    verify(steps)
     model.eval()
     seconds = t_used + time.time() - t0
     rec = dict(method=model.method, seeds=list(model.seeds), steps=steps, updates=steps, batch=cfg.batch,

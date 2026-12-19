@@ -20,7 +20,39 @@ def rand_psd(E=3, Q=5, k=4, d=3, dtype=torch.float64):
 def test_partition_is_starter():
     _, blocks, raw = rand_psd()
     assert torch.equal(core.partition(raw), starter.partition(raw))
-    assert core.predict is starter.predict and core.compose is starter.compose and core.chain is starter.chain
+    assert core.pencil is starter.pencil and core.penalty is starter.penalty and core.witness is starter.witness
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_sync_free_solve_matches_reference_bitwise(dtype):
+    """METHOD.md: an optimized solve route must match the reference, gradients included."""
+    h, _, raw = rand_psd(dtype=dtype)
+    lam = 0.4 * torch.rand(3, 5, 4, dtype=dtype) - 0.2
+    eff = torch.randn(3, 5, 4, 3, dtype=dtype)
+    order = [2, 0, 3, 1]
+
+    def run(mod):
+        H, R, L = h.clone().requires_grad_(), raw.clone().requires_grad_(), lam.clone().requires_grad_()
+        B = core.partition(R)
+        f, J = mod.predict(H, B, L, jacobian=True)
+        outs = [f, J, mod.predict(H, B, L), mod.compose(H[..., 0, :], eff, B, L), mod.chain(H, B, L, order)]
+        sum((o * torch.randn_like(o, generator=torch.Generator().manual_seed(i))).sum()
+            for i, o in enumerate(outs)).backward()
+        return [o.detach() for o in outs] + [H.grad, R.grad, L.grad]
+
+    for a, b in zip(run(core), run(starter)):
+        assert torch.equal(a, b)
+    core.solve_failed()
+    M = torch.zeros(2, 3, 3, dtype=dtype)
+    core.solve(M, torch.ones(2, 3, 1, dtype=dtype))
+    assert core.solve_failed() and not core.solve_failed()   # singular solve is reported, then reset
+
+
+def test_index_stream_equals_per_step():
+    from rdt.train import IndexStream, minibatch_indices
+    st = IndexStream((41, 43), 777, 16, torch.device("cpu"), block=5)
+    for t in [3, 4, 5, 6, 7, 8, 9, 10, 2, 11]:    # crosses blocks and goes back (resume)
+        assert torch.equal(st(t), minibatch_indices((41, 43), t, 777, 16))
 
 
 @pytest.mark.parametrize("which", ["psd", "lft"])

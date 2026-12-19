@@ -17,6 +17,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from .. import core
 from .base import BatchedModel, Dims
 from .common import MLP, SeqMLP, contract_affine
 
@@ -62,7 +63,7 @@ class CtxSpd(BatchedModel):
         L = self.H(torch.cat([xq, 2 * lam], -1)).view(*x.shape[:-1], d, d) + eye
         H = L @ L.mT
         H = H / H.diagonal(dim1=-2, dim2=-1).mean(-1)[..., None, None] + 1e-3 * eye
-        return torch.linalg.solve(H, h.unsqueeze(-1)).squeeze(-1)
+        return core.solve(H, h.unsqueeze(-1)).squeeze(-1)
 
 
 class RteAdapted(BatchedModel):

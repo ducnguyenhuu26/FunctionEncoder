@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import torch
 
+from .core import solve
+
 BOX = (-0.85, 1.5)
 
 
@@ -42,7 +44,7 @@ def gauss_newton(callback, y, mask, k, steps=12, sigma=.05, threshold=3., inits=
             H = WT @ B / var + prior * eye
             g = (WT @ r.flatten(-2).unsqueeze(-1)).squeeze(-1) / var - prior * l
             system = H + damping[..., None, None] * torch.diag_embed(H.diagonal(dim1=-2, dim2=-1))
-            delta = torch.linalg.solve(system, g.unsqueeze(-1)).squeeze(-1)
+            delta = solve(system, g.unsqueeze(-1)).squeeze(-1)
             cand = (l + delta).clamp(*BOX)
             new, nr, nJ = evaluate(cand)
             ok = new < loss

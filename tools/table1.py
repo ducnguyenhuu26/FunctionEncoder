@@ -11,7 +11,7 @@ numbers equal those of the sequential launcher.
 Plan per system E (a dependency graph, longest systems first):
     tune_E                      axis tuning (one process: it rewrites tuning/E.json)
     fit_E_<m>                   one process per Table 1 method (needs tune_E)
-    eval_E = e1, e2, e6         in sequence in one process (they share panel caches)
+    eval_E = e1, e2, e6         in sequence (e6 adds Additive to its default set) in one process (they share panel caches)
 then `rdt report`. dev and gate run first only when their outputs are missing.
 """
 from __future__ import annotations
@@ -61,7 +61,7 @@ def table1_methods(env):
     return group_a_methods(make_env(env).k)
 
 
-def build_jobs(envs, base, fit_extra):
+def build_jobs(envs, base, fit_extra, head):
     jobs = []
     for e in envs:
         w = 2.5 if e == "Arm7" else 1.0
@@ -75,7 +75,8 @@ def build_jobs(envs, base, fit_extra):
                     cost=(2 if m == "rte_adapt" else 1) * w)
             jobs.append(j)
             fits.append(j.name)
-        jobs.append(Job(f"eval_{e}", [["e1", "--env", e], ["e2", "--env", e], ["e6", "--env", e]], fits,
+        roll = f"{head},same_sum,same_chain,ctx,ctx_spd,add_quad"   # E6 set (BENCHMARK.md) + Additive
+        jobs.append(Job(f"eval_{e}", [["e1", "--env", e], ["e2", "--env", e], ["e6", "--env", e, "--methods", roll]], fits,
                         cost=0.5 * w))
     for j in jobs:
         j.cmds = [[sys.executable, "-m", "rdt", *c, *base] for c in j.cmds]
@@ -219,7 +220,10 @@ def main(argv=None):
             print("freeze.json present: gate already done", flush=True)
         elif run_now(["gate", *base], logdir, env_vars, "gate"):
             raise SystemExit(f"gate failed, see {logdir / 't1_gate.log'}")
-        jobs = build_jobs(envs, base, fit_extra)
+        import json
+        head = json.loads((tag / "freeze.json").read_text())["selected"]
+        print(f"frozen head: {head}", flush=True)
+        jobs = build_jobs(envs, base, fit_extra, head)
         print(f"{len(jobs)} jobs, {a.workers} workers, logs in {logdir}", flush=True)
         bad = schedule(jobs, a.workers, logdir, env_vars, a.every)
         run_now(["report", *base], logdir, env_vars, "report")

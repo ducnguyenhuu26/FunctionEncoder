@@ -62,10 +62,13 @@ def table1_methods(env):
 
 
 def build_jobs(envs, base, fit_extra, head):
+    from rdt.envs import make_env
     jobs = []
     for e in envs:
         w = 2.5 if e == "Arm7" else 1.0
-        jobs.append(Job(f"tune_{e}", [["tune", "--env", e] + fit_extra], cost=3 * w))
+        k = make_env(e).k     # Table 1 only needs RTE and CAMEL tuned (no MAML/FE: Group B)
+        tm = f"rte_adapt,camel_r{k},camel_r{2 * k}"
+        jobs.append(Job(f"tune_{e}", [["tune", "--env", e, "--methods", tm] + fit_extra], cost=3 * w))
         fits = []
         for m in table1_methods(e):
             if m in HEADS or m == "ctx":

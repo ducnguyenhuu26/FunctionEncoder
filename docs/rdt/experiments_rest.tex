@@ -1,0 +1,151 @@
+% Remaining part of the Experiments skeleton for icml2027/ALLOY.tex.
+% Paste this block in place of the line "%EXP-CONTINUE-C" (rev 61).
+% Everything is inside \iflayoutpreview, so nothing prints by default.
+
+\iflayoutpreview
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RQ4. Figure 3 (one column): theory as a switch
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][4.4cm][c]{0.94\columnwidth}{\centering
+    Left, top: combination nRMSE with 1, 2 and 4 training levels per factor
+    (equal label budget). Left, bottom: single-edit nRMSE, same models.
+    Right: paired gain of the joint solve over the sum against $\rho$,
+    all tasks of all systems.}}
+  \caption{One level per factor fits every single change and still fails
+    on combinations; two levels determine them. The gain over the sum grows
+    with the interaction size.}
+  \label{fig:switch}
+\end{figure}
+
+\subsection{When Single Changes Suffice}
+\label{sec:switch}
+% RQ4: E3 and the rho plot. Expected signature: equal single-edit error,
+% very different combination error.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RQ5. Table 3 (small): finer views
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{table}[t]
+  \caption{Finer views, averaged over the main systems: nRMSE per stratum,
+    with two edits, at training levels, with a descriptor error of $\pm0.1$,
+    and the share of 50-step rollouts that diverge.}
+  \label{tab:finer}
+  \centering
+  \small
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lccccccc}
+    \toprule
+    Method & Int.$\downarrow$ & Mix.$\downarrow$ & Ext.$\downarrow$ & 2 ed.$\downarrow$
+    & Seen$\downarrow$ & $\pm0.1\downarrow$ & Div.\%$\downarrow$ \\
+    \midrule
+    Additive (quadratic) & -- & -- & -- & -- & -- & -- & -- \\
+    Conditioned network  & -- & -- & -- & -- & -- & -- & -- \\
+    PD inertia (proxy)   & -- & -- & -- & -- & -- & -- & -- \\
+    Free operator        & -- & -- & -- & -- & -- & -- & -- \\
+    Same singles, sum    & -- & -- & -- & -- & -- & -- & -- \\
+    \alloy{} (ours)      & -- & -- & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Finer Views}
+\label{sec:finer}
+% RQ5: robustness across strata, edit counts, descriptor error, long horizon.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RQ6. Table 4 (ablation) and Figure 4 (per-task ratios)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{table}[t]
+  \caption{What each part of the structure adds, averaged over the main
+    systems. Single: error on single changes (fit). Comb.: error on
+    combinations. Capt.: share of the non-additive part recovered.
+    $\kappa$: median condition number of the solved matrix. Fail: runs with
+    a failed solve or nonfinite output.}
+  \label{tab:ablation}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    & Single$\downarrow$ & Comb.$\downarrow$ & Capt.$\uparrow$ & $\kappa$ & Fail \\
+    \midrule
+    \alloy{} (psd\_v2)               & -- & -- & -- & -- & -- \\
+    \quad absolute ridge (psd\_v1)   & -- & -- & -- & -- & -- \\
+    \quad no positivity (free)       & -- & -- & -- & -- & -- \\
+    \quad no metric (linear)         & -- & -- & -- & -- & -- \\
+    \quad additive quadratic         & -- & -- & -- & -- & -- \\
+    \quad PD, no factor split        & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][3.6cm][c]{0.94\columnwidth}{\centering
+    One strip per system: for every test target, error of the joint solve
+    divided by the error of the sum of the same singles (log, line at 1),
+    dots coloured by $\rho$; bars mark medians.}}
+  \caption{Per-target ratio of joint to summed error. Below one the joint
+    solve helps.}
+  \label{fig:ratio}
+\end{figure}
+
+\subsection{What the Structure Adds}
+\label{sec:ablation}
+% RQ6: Table 4 and Figure 4. Separate fit (single error) from composition
+% (combination error); report kappa and failures for Arm7.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RQ7. Figure 5 (one column): what combinations are worth
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][3.4cm][c]{0.94\columnwidth}{\centering
+    $x$: number $M$ of combined systems added to the training data of the
+    conditioned network and the PD proxy (0, 4, 16, 64). $y$: nRMSE.
+    Horizontal line: \alloy{} without combinations.}}
+  \caption{Error of rivals that are given combined systems, against
+    \alloy{} trained on single changes only.}
+  \label{fig:worth}
+\end{figure}
+
+\subsection{What Combined Data Are Worth}
+\label{sec:worth}
+% RQ7: E4. State where, if anywhere, the curves cross the line.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RQ8. Table 5 (small): control and unknown descriptor
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{table}[t]
+  \caption{Downstream use. Left: torque tracking error (rad, $\downarrow$)
+    at gain 5 and in the first 50 steps after a switch to the combined
+    system. Right: unknown descriptor inferred from $n$ transitions,
+    nRMSE ($\downarrow$).}
+  \label{tab:downstream}
+  \centering
+  \small
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & Track$\downarrow$ & Switch$\downarrow$ & $n{=}5\downarrow$ & $n{=}20\downarrow$ \\
+    \midrule
+    Simulator (oracle)   & -- & -- & -- & -- \\
+    Conditioned network  & -- & -- & -- & -- \\
+    PD inertia (proxy)   & -- & -- & -- & -- \\
+    Function encoder     & -- & -- & -- & -- \\
+    CAMEL                & -- & -- & -- & -- \\
+    \alloy{} (ours)      & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Control and Unknown Descriptors}
+\label{sec:downstream}
+% RQ8: E7 tracking and switch test, E8 few transitions. Then a short cost
+% paragraph (parameters, training minutes, latency per query).
+\fi
+
+% Appendix (not in the main text): E5 mass x gravity and its repair, E9
+% curves, all strata per system, Swimmer, raw seed values, oracle diagnostics.

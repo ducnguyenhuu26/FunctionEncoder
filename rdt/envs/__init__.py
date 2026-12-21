@@ -19,9 +19,11 @@ from ..config import plan
 
 @lru_cache(maxsize=None)
 def make_env(name: str):
-    from . import ext, mujoco_sys
+    from . import ext, marine, mujoco_sys
     if name in ext.FN:
         env = ext.Ext(name)
+    elif name == "BlueROV2":
+        env = marine.BlueROV2(name)
     else:
         env = mujoco_sys.MJ(name)
     declared = plan()["factor_order"].get(name)

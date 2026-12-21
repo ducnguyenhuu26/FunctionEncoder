@@ -1,0 +1,87 @@
+<mujoco model="trifinger">
+  <!-- TriFingerPro, 9 joints, no contact, no joint limits.
+       Kinematics and link inertials: xacro_files/pro/fingerpro_macro.xacro and
+       trifingerpro.urdf.xacro of open-dynamic-robot-initiative/robot_properties_fingers
+       (BSD-3-Clause, Max Planck Gesellschaft; Wuethrich et al., CoRL 2020).
+       Holder at z = 0.29, fingers rotated 0, -120, -240 deg about z.
+       Torque limit 0.36 Nm per joint (_max_torque_Nm in trifinger_simulation
+       trifinger_platform.py); ctrl in [-1, 1] times gear 0.36.
+       Joint damping = safety_kd (0.08, 0.08, 0.04) Nm s/rad of trifinger_simulation
+       sim_finger.py, which the platform applies as -kd qdot on every joint.
+       Timestep 0.004 s (the platform's 250 Hz). The 0.396 Nm clip after damping is not modelled.
+       Payload (design choice): the platform's 20 g cube (trifinger_platform.py, mass=0.020),
+       65 mm side (move_cube), held rigidly at the tip of finger 0. -->
+  <compiler angle="radian" inertiafromgeom="false"/>
+  <option timestep="0.004" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <default><geom contype="0" conaffinity="0" mass="0"/></default>
+  <worldbody>
+    <body name="holder" pos="0 0 0.29">
+      <body name="base_0" euler="0 0 0.0000000000">
+        <body name="upper_0">
+          <joint name="j_upper_0" type="hinge" axis="0 1 0" damping="0.08"/>
+          <inertial pos="0.006 0.122 0.000" mass="0.26689" fullinertia="0.00102362 6.45e-05 0.00102225 8.89e-06 -1.9e-07 1.06e-06"/>
+          <body name="middle_0" pos="0.01685 0.0505 0">
+            <joint name="j_middle_0" type="hinge" axis="1 0 0" damping="0.08"/>
+            <inertial pos="0.03935008 -0.00012438 -0.08666705" mass="0.27163" fullinertia="0.0009406 0.00094824 7.573e-05 -4.6e-07 -3.479e-05 1.64e-06"/>
+            <body name="lower_0" pos="0.05015 0 -0.16">
+              <joint name="j_lower_0" type="hinge" axis="1 0 0" damping="0.04"/>
+              <inertial pos="0.01632700 -0.00001095 -0.04284052" mass="0.05569" fullinertia="0.00013626 0.00013372 6.67e-06 0 -6.62e-06 4e-08"/>
+              <body name="tip_0" pos="0.019 0 -0.16">
+                <inertial pos="-0.00001194 0 0.01560060" mass="0.0092" fullinertia="1.55e-06 1.55e-06 3.2e-07 0 0 0"/>
+                <body name="payload" pos="0 0 -0.0325">
+                  <inertial pos="0 0 0" mass="0.02" diaginertia="1.40833e-05 1.40833e-05 1.40833e-05"/>
+                  <geom type="box" size=".0325 .0325 .0325"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="base_120" euler="0 0 -2.0943951024">
+        <body name="upper_120">
+          <joint name="j_upper_120" type="hinge" axis="0 1 0" damping="0.08"/>
+          <inertial pos="0.006 0.122 0.000" mass="0.26689" fullinertia="0.00102362 6.45e-05 0.00102225 8.89e-06 -1.9e-07 1.06e-06"/>
+          <body name="middle_120" pos="0.01685 0.0505 0">
+            <joint name="j_middle_120" type="hinge" axis="1 0 0" damping="0.08"/>
+            <inertial pos="0.03935008 -0.00012438 -0.08666705" mass="0.27163" fullinertia="0.0009406 0.00094824 7.573e-05 -4.6e-07 -3.479e-05 1.64e-06"/>
+            <body name="lower_120" pos="0.05015 0 -0.16">
+              <joint name="j_lower_120" type="hinge" axis="1 0 0" damping="0.04"/>
+              <inertial pos="0.01632700 -0.00001095 -0.04284052" mass="0.05569" fullinertia="0.00013626 0.00013372 6.67e-06 0 -6.62e-06 4e-08"/>
+              <body name="tip_120" pos="0.019 0 -0.16">
+                <inertial pos="-0.00001194 0 0.01560060" mass="0.0092" fullinertia="1.55e-06 1.55e-06 3.2e-07 0 0 0"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="base_240" euler="0 0 -4.1887902048">
+        <body name="upper_240">
+          <joint name="j_upper_240" type="hinge" axis="0 1 0" damping="0.08"/>
+          <inertial pos="0.006 0.122 0.000" mass="0.26689" fullinertia="0.00102362 6.45e-05 0.00102225 8.89e-06 -1.9e-07 1.06e-06"/>
+          <body name="middle_240" pos="0.01685 0.0505 0">
+            <joint name="j_middle_240" type="hinge" axis="1 0 0" damping="0.08"/>
+            <inertial pos="0.03935008 -0.00012438 -0.08666705" mass="0.27163" fullinertia="0.0009406 0.00094824 7.573e-05 -4.6e-07 -3.479e-05 1.64e-06"/>
+            <body name="lower_240" pos="0.05015 0 -0.16">
+              <joint name="j_lower_240" type="hinge" axis="1 0 0" damping="0.04"/>
+              <inertial pos="0.01632700 -0.00001095 -0.04284052" mass="0.05569" fullinertia="0.00013626 0.00013372 6.67e-06 0 -6.62e-06 4e-08"/>
+              <body name="tip_240" pos="0.019 0 -0.16">
+                <inertial pos="-0.00001194 0 0.01560060" mass="0.0092" fullinertia="1.55e-06 1.55e-06 3.2e-07 0 0 0"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor joint="j_upper_0" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_middle_0" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_lower_0" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_upper_120" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_middle_120" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_lower_120" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_upper_240" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_middle_240" gear="0.36" ctrlrange="-1 1"/>
+    <motor joint="j_lower_240" gear="0.36" ctrlrange="-1 1"/>
+  </actuator>
+</mujoco>

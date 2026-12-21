@@ -207,6 +207,8 @@ def evaluate_shot(sysrun, split, pt: PanelTensors, methods, rec: Recorder, shots
                 rec.diag(sysrun, split, method, pt, "gn_rejected_steps", st["gn_rejected"], mode="nshot", n_ctx=n)
             elif kind == "camel":
                 pred, _, _ = CamelShotPredictor(obj).shot(pt, n)
+            elif kind == "local" and base in ("cadm", "tmcl"):
+                pred = obj.shot(pt, n)
             elif kind == "host" and base != "ctx_host":
                 pred, _, _ = HostPredictor(base, obj).shot(pt, n)
             else:

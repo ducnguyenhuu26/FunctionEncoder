@@ -3,6 +3,7 @@
 Method ID grammar (never renamed in tables):
     psd_v2 psd_v1 lft lftx add_quad add_linear ctx ctx_spd psd_v2_pair   local descriptor models
     rte_adapt rte_privileged                                             RTE (adapted / privileged)
+    cadm tmcl                                                            CaDM, T-MCL (adapted, n-shot only)
     camel_r{r}  camel_phi_r{r}                                           CAMEL n-shot / calibrated
     ctx_host fe_b{n} maml1 maml5 transformer                             host (FEtransfer) classes
 Tuned hyperparameters live in <run root>/tuning/<env>.json and are applied by ``obtain``.
@@ -14,7 +15,7 @@ import re
 from pathlib import Path
 
 LOCAL = ("psd_v2", "psd_v1", "lft", "lftx", "add_quad", "add_linear", "ctx", "ctx_spd", "psd_v2_pair",
-         "rte_adapt", "rte_privileged")
+         "rte_adapt", "rte_privileged", "cadm", "tmcl")
 DEFAULT_LR = {"rte_adapt": 1e-3, "rte_privileged": 1e-3, "camel": 5e-3}
 # upstream MAML inner rates are keyed by dataset; the MuJoCo Ant entry is the upstream default here
 MAML_DEFAULT = {"maml1": 0.005, "maml5": None}

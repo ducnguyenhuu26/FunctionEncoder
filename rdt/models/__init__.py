@@ -18,6 +18,7 @@ from .heads import AddHead, LftHead, PairRepairHead, PsdHead
 HEADS = ("psd_v2", "lft", "psd_v1")
 OURS_FAMILY = ("psd_v2", "psd_v1", "lft", "lftx")
 TRAINED_LOCAL = ("add_quad", "add_linear", "ctx", "ctx_spd", "rte_adapt", "rte_privileged")
+CONTEXT = ("cadm", "tmcl")   # unknown-descriptor track only (review-4)
 HOST = ("ctx_host", "fe", "maml1", "maml5", "transformer")
 NAMES = {  # display names; adapted methods are called adapted
     "psd_v2": "RDT (psd_v2)", "psd_v1": "RDT psd_v1", "lft": "free A (lft)", "lftx": "free A(q,v) (lftx)",
@@ -27,6 +28,7 @@ NAMES = {  # display names; adapted methods are called adapted
     "camel_phi": "CAMEL (official, calibrated)", "camel": "CAMEL (official, multi-output adaptation)",
     "fe": "Function Encoder (host)", "maml1": "MAML-1 (host)", "maml5": "MAML-5 (host)",
     "transformer": "Transformer (host)", "split_search": "splitting search (adapted)", "span": "span (ridge proxy)",
+    "cadm": "CaDM (adapted)", "tmcl": "T-MCL (adapted)",
     "exact_sum": "exact sum (privileged)", "exact_singles_op": "exact singles + learned operator (privileged)",
 }
 
@@ -62,6 +64,9 @@ def build(method: str, dims: Dims, seeds, cfg: RunConfig, **kw) -> BatchedModel:
     if method in ("rte_adapt", "rte_privileged"):
         width = kw.get("width") or match_width(lambda x: n_params(RteAdapted(dims, (0,), x)), target)
         return RteAdapted(dims, seeds, width, privileged=method == "rte_privileged")
+    if method in CONTEXT:
+        from .context_models import build_context_model
+        return build_context_model(method, dims, seeds, target, cfg.steps, width=kw.get("width"))
     if method.startswith("camel"):
         r = kw["r"]
         width = kw.get("width") or match_width(lambda x: n_params(Camel(dims, (0,), kw["n_tasks"], r, x)), target)

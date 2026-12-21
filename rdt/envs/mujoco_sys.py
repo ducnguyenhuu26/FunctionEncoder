@@ -28,6 +28,15 @@ ASSET_SHA256 = {
     "swimmer.xml": "25b0d46bf5522920fea6a579353aee39d391ad9e2a0574b53f83704c11b21b12",
     "inverted_double_pendulum.xml": "2b4eadf03bd79a8772abd4c1a626b5755747f841801a694ea9528cc49211ba46",
     "reacher.xml": "3fabc64fc738326485a8231a9a649f784090a0c3d8215f8d2ccd6038b8e60cc4",
+    # new in review-4 (sources in the XML header)
+    "panda7.xml": "c24471b8ccf6eb1bb340818aaa095bf8454acf7b68012e78389909cabbd44326",
+    "trifinger.xml": "e0e005baf4ed7c130ee34b2fbd846d7f614aeb1fd46fbef828de6f4c91e57aa6",
+    "crazyflie.xml": "0165377f8814691991da6dcdffb437cf1d0eaac7600de4874f126e9d4bf53da6",
+    # appendix systems, verbatim copies from gymnasium 1.3.0 (MIT): envs/mujoco/assets
+    "half_cheetah.xml": "11797a5d69e8ac955e89ca6fdd3a0087f1c990094fda401ac51420de1b6c5494",
+    "hopper.xml": "3ce93a055ffdcd83c0c701d2400768e40d2cbb9532f3c4ae33377c27f8b39f9e",
+    "walker2d_v5.xml": "6bed53a6cc3ca73c4fe8ac3486d3b4228927264a6454f4ef16d3eed3c58bc09d",
+    "pusher_v5.xml": "3c9a717f6d2cecd555ab9b78694dba71019fa233230c68c8197ebb07d6713879",
 }
 
 # name -> (xml, root body, factors). Same table as the archive (frame skip dropped).
@@ -39,7 +48,18 @@ SPEC = {
     "Swimmer": ("swimmer.xml", "torso", ["root_mass", "limb_mass", "gear", "viscosity"]),
     "Arm7": ("arm7.xml", "payload", ["root_mass", "limb_mass", "gear", "damping", "armature"]),
     "AUV": ("auv.xml", "hull", ["mass_only", "inertia_only", "gear", "density", "viscosity"]),
+    "Panda7": ("panda7.xml", "payload", ["root_mass", "limb_mass", "gear", "damping"]),
+    "TriFinger": ("trifinger.xml", "payload", ["root_mass", "limb_mass", "gear", "damping"]),
+    "Crazyflie": ("crazyflie.xml", "hull", ["mass_only", "inertia_only", "gear", "density"]),
 }
+# Appendix systems (gymnasium models). The plain names keep ground contact: a boundary case
+# outside the joint law. The _free names disable constraints (no contact, no joint limits).
+SPEC["HalfCheetah"] = ("half_cheetah.xml", "torso", ["root_mass", "limb_mass", "gear", "damping", "armature"])
+SPEC["Hopper"] = ("hopper.xml", "torso", ["root_mass", "limb_mass", "gear", "damping", "armature"])
+SPEC["Walker2d"] = ("walker2d_v5.xml", "torso", ["root_mass", "limb_mass", "gear", "damping", "armature"])
+SPEC["Pusher"] = ("pusher_v5.xml", None, ["limb_mass", "gear", "damping", "armature"])
+for _n in ("HalfCheetah", "Hopper", "Walker2d", "Pusher"):
+    SPEC[_n + "_free"] = SPEC[_n]
 for _n in ("Quad3D", "ArmPayload"):
     SPEC[_n + "_fixg"] = SPEC[_n][:2] + ([a for a in SPEC[_n][2] if a != "gravity"],)
 SPEC["Reacher_free"] = ("reacher_free.xml", None, ["limb_mass", "gear", "damping", "armature"])
@@ -180,15 +200,15 @@ class MJ:
         """States visited by short random-control rollouts of the reference system.
         Verbatim port of gpu_suite.sample (frame skip 1)."""
         base, d, m, nq = self.base, self.nv, self.nu, self.nq
-        H = 10 if base in ("Quad3D", "AUV", "ArmPayload", "Arm7") or self.free else 40
+        H = 10 if base in ("Quad3D", "AUV", "ArmPayload", "Arm7", "Panda7", "TriFinger", "Crazyflie") or self.free else 40
         B = int(np.ceil(n * 2 / H)) + 8
         Q = np.repeat(self.m0.qpos0[None], B, 0)
         V = np.zeros((B, d))
-        if base in ("Quad3D", "AUV"):
+        if base in ("Quad3D", "AUV", "Crazyflie"):
             q = r.normal(size=(B, 4)) * [1, .35, .35, .5] + [1, 0, 0, 0]
             Q[:, 3:7] = q / np.linalg.norm(q, axis=1, keepdims=True)
             V = r.normal(size=(B, 6)) * [2, 2, 2, 1.5, 1.5, 1.]
-        elif base in ("ArmPayload", "Arm7") or self.free:
+        elif base in ("ArmPayload", "Arm7", "Panda7", "TriFinger") or self.free:
             Q = r.uniform(-np.pi, np.pi, (B, nq))
             V = r.normal(size=(B, d)) * 1.5
         else:

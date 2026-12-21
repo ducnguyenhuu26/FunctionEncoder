@@ -1,0 +1,31 @@
+<mujoco model="crazyflie">
+  <!-- Crazyflie 2.x nano quadrotor, X configuration, same structure as quad3d.xml.
+       Mass 0.027 kg, inertia diag(1.4e-5, 1.4e-5, 2.17e-5) kg m^2, arm 0.0397 m, kf 3.16e-10,
+       km 7.94e-12, thrust-to-weight 2.25: cf2x.urdf of gym-pybullet-drones (Panerati et al.,
+       IROS 2021, MIT license), which takes them from Foerster, "System Identification of the
+       Crazyflie 2.0 Nano Quadrocopter", ETH Zurich, 2015. Rotor sites at (+-L/sqrt2, +-L/sqrt2)
+       in the order prop0..prop3 of that file. Each actuator is one rotor with ctrl in [0, 1]:
+       thrust up to f_max = 2.25 m g / 4 = 0.14898 N and yaw torque (km/kf) f with the sign
+       pattern (-, +, -, +) of their _physics() for CF2X. Air drag: MuJoCo ellipsoid fluid model
+       at air density 1.2 kg/m^3 (as in quad3d.xml); no ground effect, downwash or rotor lag.
+       Timestep 0.004 s (250 Hz). No contact. -->
+  <compiler angle="radian"/>
+  <option timestep="0.004" integrator="implicitfast" gravity="0 0 -9.81" density="1.2" viscosity="0.0"/>
+  <worldbody>
+    <body name="hull" pos="0 0 1">
+      <freejoint/>
+      <inertial pos="0 0 0" mass="0.027" diaginertia="1.4e-5 1.4e-5 2.17e-5"/>
+      <geom type="box" size=".046 .046 .012" contype="0" conaffinity="0" mass="0" fluidshape="ellipsoid"/>
+      <site name="p0" pos="0.028072 -0.028072 0"/>
+      <site name="p1" pos="-0.028072 -0.028072 0"/>
+      <site name="p2" pos="-0.028072 0.028072 0"/>
+      <site name="p3" pos="0.028072 0.028072 0"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor site="p0" gear="0 0 0.14898 0 0 -0.0037434" ctrlrange="0 1"/>
+    <motor site="p1" gear="0 0 0.14898 0 0 0.0037434" ctrlrange="0 1"/>
+    <motor site="p2" gear="0 0 0.14898 0 0 -0.0037434" ctrlrange="0 1"/>
+    <motor site="p3" gear="0 0 0.14898 0 0 0.0037434" ctrlrange="0 1"/>
+  </actuator>
+</mujoco>

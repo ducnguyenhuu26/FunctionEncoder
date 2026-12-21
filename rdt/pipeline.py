@@ -96,6 +96,10 @@ class SystemRun:
                 prepare = self._rte_prepare(self.get("ctx"))
             elif method == "rte_privileged":
                 arrays, prepare = self._paired_arrays()
+            elif method in ("cadm", "tmcl"):
+                from .models.context_models import ContextSampler
+                sampler = ContextSampler(arrays, self.cfg.seeds)
+                prepare = lambda b, t: model.prepare(b, t, sampler)
             self.log(f"fit {self.cfg.env} {method} seeds {self.cfg.seeds} -> {rd}")
             rec = fit(model, arrays, self.cfg, rd, self.opts, prepare=prepare, steps=steps, optimizer_spec=spec,
                       log=self.log)

@@ -90,6 +90,33 @@ def test_host_dataset_draws_all_tasks():
     assert int(out.stdout.strip().splitlines()[-1]) == 21
 
 
+@pytest.mark.skipif(not has_external(), reason="external/ missing")
+@pytest.mark.parametrize("method", ["transformer", "fe"])
+def test_host_resume_is_exact_and_loads_on_cpu(method, monkeypatch):
+    """RNG states must be CPU tensors: loading them on the GPU made every resumed host fit fail."""
+    from rdt.models.host import build_host_model, host, host_state, load_host_state
+    r = np.random.default_rng(0)
+    x, y, task = r.normal(size=(300, 7)), r.normal(size=(300, 3)), np.repeat(np.arange(5), 60)
+
+    def make():
+        model, _ = build_host_model(method, 7, 3, 4, 41, 20000, "cpu", n_basis=10, n_examples=10)
+        return model, host()["RDTHostDataset"](x, y, task, np.zeros((5, 4)), "cpu", n_examples=10, n_queries=10,
+                                               seed=41, method=method)
+
+    model, ds = make()
+    model.train_model(ds, epochs=3, progress_bar=False)
+    blob = host_state(model, ds)
+    model.train_model(ds, epochs=3, progress_bar=False)
+    again, ds2 = make()
+    load, seen = torch.load, []
+    monkeypatch.setattr(torch, "load", lambda *a, **k: seen.append(k.get("map_location")) or load(*a, **k))
+    load_host_state(again, ds2, blob)
+    assert seen == ["cpu"]
+    again.train_model(ds2, epochs=3, progress_bar=False)
+    for a, b in zip(model.state_dict().values(), again.state_dict().values()):
+        assert torch.equal(a, b)
+
+
 # ----------------------------------------------------------------------------- control replay
 
 def test_control_replay_tuples_are_order_free():

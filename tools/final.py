@@ -11,7 +11,8 @@ Records go to <root>/main/records/final/, per system E:
                                 chain (same_chain), which averages errors
     e2_E.csv                    the two chains by number of changed factors
     N48000_E.csv                three times the labels, on the four systems of the data ablation
-E8 (records/e8) is run for the four main systems where its record is missing.
+E8 (records/e8) is run for the four main systems where its record is missing or has a method that failed.
+Finished fits are loaded, so only the failed ones cost time; the old record is copied to logs/final first.
 
 Lives outside rdt/ because the freeze stores the hash of rdt/. The choice never sees a combination, and
 tuning/E.json is left alone, so no reported number changes.
@@ -21,6 +22,7 @@ import csv
 import dataclasses
 import json
 import os
+import shutil
 import statistics as st
 import subprocess
 import sys
@@ -168,12 +170,21 @@ def e8_methods(tag_root, env):
             "maml1,maml5,transformer,cadm,tmcl,split_search,span")
 
 
+def failed_methods(path):
+    """Methods with a row that is not ok; None if there is no record."""
+    if not path.exists():
+        return None
+    with open(path, newline="") as f:
+        return sorted({r["method"] for r in csv.DictReader(f) if r["status"] != "ok"})
+
+
 def launch(a):
     from rollouts import code_with_plan
     from table1 import Job, schedule, start_mps, stop_mps
     drive, tag = Path(a.drive).resolve(), "smoke" if a.smoke else "main"
     ext = drive / "table1_cefe16e_v1"
     smoke = ["--smoke"] * a.smoke
+    logs = drive / "runs" / tag / "logs" / "final"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         ext_code = code_with_plan(ext / "runs" / tag, Path(tmp))
         jobs = []
@@ -197,11 +208,17 @@ def launch(a):
             if env in DATA and not (records / "final" / f"N{480 if a.smoke else 48000}_{env}.csv").exists():
                 # large training set: cached on the local disk, not on Drive
                 add(f"big_{env}", ["--work", "big"], cost=6.0, cache=Path(tempfile.gettempdir()) / "rdt_big")
-            if env in MAIN and not a.no_e8 and not (records / "e8" / f"{env}_test.csv").exists():
+            e8_record = records / "e8" / f"{env}_test.csv"
+            if env in MAIN and not a.no_e8 and failed_methods(e8_record) != []:
+                if e8_record.exists():
+                    print(f"E8 {env}: again for {', '.join(failed_methods(e8_record))}", flush=True)
+                    logs.mkdir(parents=True, exist_ok=True)
+                    kept = logs / f"e8_{env}_with_failures.csv"
+                    if not kept.exists():
+                        shutil.copyfile(e8_record, kept)
                 cmd = [sys.executable, "-m", "rdt", "e8", "--env", env, "--root", str(root), "--allow-code-change",
                        "--methods", e8_methods(root / tag, env), *smoke]
                 jobs.append(Job(f"e8_{env}", [cmd], cost=4.0 * slow))
-        logs = drive / "runs" / tag / "logs" / "final"
         logs.mkdir(parents=True, exist_ok=True)
         ev = dict(os.environ, PYTHONUNBUFFERED="1", OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2", MKL_NUM_THREADS="2",
                   RDT_CACHE=str(drive / "rdt_cache"))                                    # E8 only; others use --cache
@@ -217,7 +234,12 @@ def launch(a):
         for j in bad:
             print(f"\n--- {j.name}\n" + Path(j.log).read_text(errors="replace")[-1500:])
     summary([drive / "runs" / tag, ext / "runs" / tag])
-    print("\nFAILED: " + ", ".join(j.name for j in bad) if bad else "\nALL DONE, SAFE TO DISCONNECT")
+    bad = [j.name for j in bad]
+    if not a.no_e8:                                            # a failed fit does not stop the E8 process
+        for env in MAIN:
+            miss = failed_methods(drive / "runs" / tag / "records" / "e8" / f"{env}_test.csv")
+            bad += [f"e8_{env}:{m}" for m in miss or ()]
+    print("\nFAILED: " + ", ".join(bad) if bad else "\nALL DONE, SAFE TO DISCONNECT")
     return 1 if bad else 0
 
 

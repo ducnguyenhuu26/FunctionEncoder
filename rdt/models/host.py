@@ -133,7 +133,8 @@ def host_state(model, dataset) -> bytes:
 
 
 def load_host_state(model, dataset, blob: bytes):
-    s = torch.load(io.BytesIO(blob), weights_only=False, map_location=next(model.parameters()).device)
+    # on the CPU: RNG states must stay CPU tensors, and load_state_dict moves the rest to the model's device
+    s = torch.load(io.BytesIO(blob), weights_only=False, map_location="cpu")
     model.load_state_dict(s["model"])
     model.opt.load_state_dict(s["opt"])
     dataset.set_state(s["data_rng"])

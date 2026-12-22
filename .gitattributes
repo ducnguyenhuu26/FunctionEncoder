@@ -3,3 +3,5 @@ rdt_spec/** -text
 rdt/envs/assets/** -text
 *.xml -text
 *.csv -text
+# Raw results: checksums are of the exact bytes
+artifact/** -text

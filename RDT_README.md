@@ -1,10 +1,10 @@
 # RDT (ICML 2027): code, protocol and run order
 
 The `rdt/` package implements the method, all baselines and experiments E1–E9 from `rdt_spec/`
-(spec version `rdt-2027-review-3`). This repository (a FunctionEncoder 0.2.0 fork) is the host,
-by the user's decision. It replaces the FEtransfer clone that `rdt_spec/CLAUDE.md` names. The
-FEtransfer baselines run unchanged from a pinned clone in `external/`; see "Host decision" below.
-Nothing in `rdt/` imports this repository's `FunctionEncoder` package.
+(spec version `rdt-2027-review-3`). This repository is the host, not the FEtransfer
+clone that `rdt_spec/CLAUDE.md` names. It started as a fork of FunctionEncoder 0.2.0, whose files are no
+longer part of it. The FEtransfer baselines run unchanged from a pinned clone in `external/`; see
+"Decisions" below.
 
 ## Layout
 
@@ -99,7 +99,7 @@ least 3 of 4 systems, or they are numerically identical (BENCHMARK, "What each o
 
 1. **Host.** This repository, not FEtransfer (user decision). FEtransfer algorithms are imported
    from `external/FEtransfer` with FunctionEncoder 0.1.1 from `external/fe011`. A host run must
-   be in a process that has not imported this repository's 0.2.0 package; the CLI and launcher
+   be in a process that has not imported another FunctionEncoder version; the CLI and launcher
    guarantee this. The host dataset (`RDTHostDataset`) draws from all tasks (trap 1), and it has a
    test.
 2. **E5 negative control.** `Quad3D_fixg` has no gravity factor, so the repair term is run on the

@@ -169,3 +169,5 @@ external/
 runs/
 rdt_cache/
 *.ckpt
+# Raw results are tracked, logs included
+!artifact/**

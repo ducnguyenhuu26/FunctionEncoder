@@ -220,7 +220,7 @@ class SplitSearchPredictor:
         atoms = (Ac.view(E, T, C, A, d).reshape(P, C, A, d) * msk[:, :, None]).permute(0, 2, 1, 3).reshape(P, A, C * d)
         bit = (1 << torch.arange(A, device=dev)).long()
         fac = torch.as_tensor([j for j, _ in ids], device=dev)
-        fac_bits = torch.stack([(fac == j).long() @ bit for j in range(k)])          # [k] codes of each factor
+        fac_bits = torch.stack([bit[fac == j].sum() for j in range(k)])              # [k] codes of each factor (no integer matmul: CUDA lacks it)
 
         def score(codes):                                     # codes [P,M] -> SSE [P,M]
             mh = ((codes[..., None] & bit) != 0).to(atoms.dtype)                   # [P,M,A]
